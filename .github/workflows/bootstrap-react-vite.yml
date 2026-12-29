@@ -1,0 +1,45 @@
+name: Build and deploy code
+
+on: 
+  push:
+    branches:
+      - "main"
+
+jobs:
+
+  build-test:
+
+    runs-on: ubuntu-latest
+
+    steps:
+      
+      - 
+        name: Checkout
+        uses: actions/checkout@v7
+
+      -
+        name: Build test
+        run: |
+          npm run build
+          npm run preview
+
+
+  deploy:
+
+    needs: build-test
+
+    runs-on: ubuntu-latest
+    
+    env:
+      PNAME: bootstrap-react-cc
+
+    steps:
+
+      - 
+        name: Deploy to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          npm install -g vercel@latest
+          vercel link --yes --project ${{ env.PNAME }} --scope ${{ secrets.VERCEL_SCOPE }}
+          vercel deploy --prod
